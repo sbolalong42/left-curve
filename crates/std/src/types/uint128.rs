@@ -1,15 +1,12 @@
 use {
-    crate::{StdError, StdResult},
-    forward_ref::{forward_ref_binop, forward_ref_op_assign, forward_ref_unop},
-    serde::{de, ser},
-    std::{
+    super::uint256::Uint256, crate::{forward_ref_partial_eq, StdError, StdResult, Uint64}, forward_ref::{forward_ref_binop, forward_ref_op_assign, forward_ref_unop}, serde::{de, ser}, std::{
         fmt,
         ops::{
             Add, AddAssign, Div, DivAssign, Mul, MulAssign, Not, Rem, RemAssign, Shl, ShlAssign,
             Shr, ShrAssign, Sub, SubAssign,
         },
         str::FromStr,
-    },
+    }
 };
 
 /// A wrapper of uint128, serialized as a string.
@@ -19,6 +16,8 @@ use {
 /// https://stackoverflow.com/questions/13502398/json-integers-limit-on-size#comment80159722_13502497
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Uint128(u128);
+
+forward_ref_partial_eq!(Uint128, Uint128);
 
 impl Uint128 {
     pub const MAX:  Self = Self(u128::MAX);
@@ -36,22 +35,6 @@ impl Uint128 {
 
     pub const fn is_zero(self) -> bool {
         self.0 == 0
-    }
-
-    pub const fn from_be_bytes(bytes: [u8; 16]) -> Self {
-        Self(u128::from_be_bytes(bytes))
-    }
-
-    pub const fn from_le_bytes(bytes: [u8; 16]) -> Self {
-        Self(u128::from_le_bytes(bytes))
-    }
-
-    pub const fn to_be_bytes(self) -> [u8; 16] {
-        self.0.to_be_bytes()
-    }
-
-    pub const fn to_le_bytes(self) -> [u8; 16] {
-        self.0.to_le_bytes()
     }
 
     pub fn checked_add(self, other: Self) -> StdResult<Self> {
@@ -110,8 +93,18 @@ impl Uint128 {
             .ok_or_else(|| StdError::overflow_shr(self, rhs))
     }
 
-    pub fn checked_multiply_ratio(self, _other: Self) -> StdResult<Self> {
-        // need Uint256 implemented
+    pub fn checked_multiply_ratio(self, nominator: Self, denominator: Self) -> StdResult<Self> {
+        (Uint256::from(self) * Uint256::from(nominator) / Uint256::from(denominator)).try_into()
+    }
+
+    /// Return the largest integer `n` such that `n * n <= self`.
+    /// In other words, take the square root and _round down_.
+    ///
+    /// Adapted from `uint` crate:
+    /// https://github.com/paritytech/parity-common/blob/uint-v0.9.5/uint/src/uint.rs#L963-L983
+    /// which utilizes the method described in:
+    /// https://en.wikipedia.org/wiki/Integer_square_root#Using_only_integer_division
+    pub fn integer_sqrt(self) -> Self {
         todo!()
     }
 }
@@ -240,12 +233,37 @@ forward_ref_op_assign!(impl RemAssign, rem_assign for Uint128, Uint128);
 forward_ref_op_assign!(impl ShlAssign, shl_assign for Uint128, u32);
 forward_ref_op_assign!(impl ShrAssign, shr_assign for Uint128, u32);
 
+impl From<u128> for Uint128 {
+    fn from(value: u128) -> Self {
+        Self(value)
+    }
+}
+
+impl From<Uint64> for Uint128 {
+    fn from(value: Uint64) -> Self {
+        Self(value.u64().into())
+    }
+}
+
+impl TryFrom<Uint256> for Uint128 {
+    type Error = StdError;
+
+    fn try_from(value: Uint256) -> StdResult<Self> {
+        value
+            .u256()
+            .try_into()
+            .map(Self)
+            .map_err(|_| StdError::overflow_conversion::<_, Self>(value))
+    }
+}
+
 impl FromStr for Uint128 {
     type Err = StdError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let inner = u128::from_str(s)?;
-        Ok(Self::new(inner))
+        u128::from_str(s)
+            .map(Self)
+            .map_err(|err| StdError::parse_number::<Self>(s, err))
     }
 }
 
