@@ -1,5 +1,5 @@
 use {
-    crate::{forward_ref_partial_eq, Uint128, StdError, StdResult},
+    crate::{forward_ref_partial_eq, StdError, StdResult, Uint128, Uint256},
     forward_ref::{forward_ref_binop, forward_ref_op_assign},
     serde::{de, ser},
     std::{
@@ -43,7 +43,7 @@ impl Decimal {
     pub const ONE:  Self = Self(Self::DECIMAL_FRACTIONAL);
 
     pub const fn is_zero(self) -> bool {
-        self.0.u128() == 0
+        self.0.is_zero()
     }
 
     pub fn checked_add(self, other: Self) -> StdResult<Self> {
@@ -70,10 +70,12 @@ impl Decimal {
 
     pub fn checked_multiply_ratio(
         self,
-        _nominator:   impl Into<u128>,
-        _denominator: impl Into<u128>,
+        nominator:   impl Into<u128>,
+        denominator: impl Into<u128>,
     ) -> StdResult<Self> {
-        todo!("need Decimal256")
+        (Uint256::from(self.0) * Uint256::from_u128(nominator.into()) / Uint256::from_u128(denominator.into()))
+            .try_into()
+            .map(Self)
     }
 }
 
@@ -275,7 +277,8 @@ mod tests {
     fn division() {
         let lhs = Decimal::from_str("74567.67567654").unwrap();
         let rhs = Decimal::from_str("42143.34452434").unwrap();
-        assert_eq!(lhs / rhs, Decimal::from_str("1.76938201081").unwrap());
+        // note: keep 18 decimal places
+        assert_eq!(lhs / rhs, Decimal::from_str("1.769382010805365527").unwrap());
     }
 
     #[test_case(
