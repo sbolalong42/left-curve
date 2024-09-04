@@ -11,12 +11,14 @@
   },
   "dependencies": {
     "@leftcurve/react": "workspace:^",
+    "@leftcurve/connect-kit": "workspace:^",
     "next": "14.2.5",
     "react": "^18",
     "react-dom": "^18"
   },
   "devDependencies": {
     "@leftcurve/config": "workspace:^",
+    "@leftcurve/types": "workspace:^",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

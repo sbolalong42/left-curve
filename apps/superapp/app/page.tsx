@@ -1,12 +1,13 @@
-"use client";
-import { AccountConnect } from "@leftcurve/react/components";
-import { useRouter } from "next/navigation";
+import { ExampleAccountList } from "@leftcurve/react/components/examples";
+import React from "react";
 
-export default function Home() {
-  const { push: goToPage } = useRouter();
+function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <AccountConnect onFinish={() => goToPage("/profile")} />
-    </main>
+    <div className="flex flex-1">
+      {/* This is an example components and will be removed in the near future */}
+      <ExampleAccountList />
+    </div>
   );
 }
+
+export default HomePage;
