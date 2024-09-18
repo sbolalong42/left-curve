@@ -1,6 +1,6 @@
 import type React from "react";
 
-export const Close: React.FC<React.SVGAttributes<HTMLOrSVGElement>> = ({ ...props }) => {
+export const CloseIcon: React.FC<React.SVGAttributes<HTMLOrSVGElement>> = ({ ...props }) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
