@@ -11,6 +11,7 @@ categories    = { workspace = true }
 
 [dependencies]
 borsh      = { workspace = true }
+grug-math  = { path = "../math" }
 grug-types = { path = "../types" }
 prost      = { workspace = true }
 serde      = { workspace = true }
