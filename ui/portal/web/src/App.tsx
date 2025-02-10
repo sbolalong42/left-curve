@@ -1,8 +1,9 @@
+import type React from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 
-import { AppProvider } from "./AppProvider";
-import { AppRouter } from "./AppRouter";
+import { AppProvider } from "./app.provider";
+import { AppRouter } from "./app.router";
 
 import "../public/global.css";
 import "@left-curve/ui-config/fonts/ABCDiatypeRounded/index.css";
