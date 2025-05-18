@@ -3,12 +3,12 @@ import { defineChain } from "../defineChain.js";
 export const local = /*#__PURE__*/ defineChain({
   id: "localdango-1",
   name: "Local",
-  nativeCoin: "uusdc",
+  nativeCoin: "dango",
   blockExplorers: {
     default: {
       name: "Local Explorer",
-      txPage: "/${tx_hash}",
-      accountPage: "/${address}",
+      txPage: "/tx/${txHash}",
+      accountPage: "/account/${address}",
     },
   },
   urls: {
