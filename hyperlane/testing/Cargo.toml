@@ -11,7 +11,7 @@ version       = { workspace = true }
 
 [dependencies]
 grug            = { workspace = true }
-grug-crypto     = { workspace = true }
 hex-literal     = { workspace = true }
 hyperlane-types = { workspace = true }
+identity        = { workspace = true }
 k256            = { workspace = true }
